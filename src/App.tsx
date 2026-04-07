@@ -9,9 +9,6 @@ export default function App() {
   const [systemPrompt, setSystemPrompt] = useState(
     'You are a helpful assistant.',
   )
-  const [temperature, setTemperature] = useState(0.5)
-  const [topP, setTopP] = useState(0.9)
-  const [maxTokens, setMaxTokens] = useState(1024)
   const [messages, setMessages] = useState<Msg[]>([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
@@ -45,9 +42,6 @@ export default function App() {
           messages: nextMessages,
           modelId,
           systemPrompt: systemPrompt.trim() || undefined,
-          maxTokens,
-          temperature,
-          topP,
         }),
       })
       const data = (await res.json()) as { message?: string; error?: string }
@@ -60,16 +54,7 @@ export default function App() {
     } finally {
       setLoading(false)
     }
-  }, [
-    input,
-    loading,
-    modelId,
-    messages,
-    maxTokens,
-    systemPrompt,
-    temperature,
-    topP,
-  ])
+  }, [input, loading, modelId, messages, systemPrompt])
 
   return (
     <div className="flex min-h-svh flex-col md:flex-row">
@@ -103,49 +88,6 @@ export default function App() {
           className="mt-1 h-28 w-full resize-y rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm outline-none focus:border-sky-600"
           value={systemPrompt}
           onChange={(e) => setSystemPrompt(e.target.value)}
-        />
-
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <div>
-            <label className="text-xs font-medium uppercase text-slate-500">
-              Max tokens
-            </label>
-            <input
-              type="number"
-              min={1}
-              max={8192}
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm"
-              value={maxTokens}
-              onChange={(e) => setMaxTokens(Number(e.target.value) || 1)}
-            />
-          </div>
-          <div>
-            <label className="text-xs font-medium uppercase text-slate-500">
-              Temperature
-            </label>
-            <input
-              type="number"
-              step={0.1}
-              min={0}
-              max={1}
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm"
-              value={temperature}
-              onChange={(e) => setTemperature(Number(e.target.value))}
-            />
-          </div>
-        </div>
-
-        <label className="mt-3 block text-xs font-medium uppercase text-slate-500">
-          Top P ({topP})
-        </label>
-        <input
-          type="range"
-          min={0}
-          max={1}
-          step={0.05}
-          className="mt-1 w-full accent-sky-500"
-          value={topP}
-          onChange={(e) => setTopP(Number(e.target.value))}
         />
 
         <button

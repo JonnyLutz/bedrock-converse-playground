@@ -12,6 +12,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const region = process.env.AWS_REGION ?? 'us-east-1'
 const port = Number(process.env.PORT ?? 8787)
 const maxTokensCap = Number(process.env.MAX_OUTPUT_TOKENS_CAP ?? 8192)
+const converseMaxTokens = Math.min(
+  Math.max(1, Number(process.env.CONVERSE_MAX_OUTPUT_TOKENS ?? 1024)),
+  maxTokensCap,
+)
 
 const bedrock = new BedrockRuntimeClient({ region })
 
@@ -21,9 +25,6 @@ type ChatBody = {
   messages: ChatMessage[]
   modelId: string
   systemPrompt?: string
-  maxTokens?: number
-  temperature?: number
-  topP?: number
 }
 
 function textFromConverseOutput(output: {
@@ -59,17 +60,6 @@ app.post('/api/chat', async (req, res) => {
       content: [{ text: m.content }],
     }))
 
-    const maxTokens = Math.min(
-      Math.max(1, body.maxTokens ?? 1024),
-      maxTokensCap,
-    )
-    const temperature =
-      body.temperature !== undefined
-        ? Math.min(1, Math.max(0, body.temperature))
-        : undefined
-    const topP =
-      body.topP !== undefined ? Math.min(1, Math.max(0, body.topP)) : undefined
-
     const out = await bedrock.send(
       new ConverseCommand({
         modelId: body.modelId,
@@ -78,9 +68,7 @@ app.post('/api/chat', async (req, res) => {
           ? [{ text: body.systemPrompt.trim() }]
           : undefined,
         inferenceConfig: {
-          maxTokens,
-          ...(temperature !== undefined ? { temperature } : {}),
-          ...(topP !== undefined ? { topP } : {}),
+          maxTokens: converseMaxTokens,
         },
       }),
     )
@@ -97,7 +85,12 @@ app.post('/api/chat', async (req, res) => {
 const dist = path.join(__dirname, '..', 'dist')
 const indexHtml = path.join(dist, 'index.html')
 app.use(express.static(dist))
-app.get('*', (_req, res, next) => {
+// Express 5 / path-to-regexp: `app.get('*')` throws; use a final GET middleware for SPA fallback.
+app.use((req, res, next) => {
+  if (req.method !== 'GET' || req.path.startsWith('/api')) {
+    next()
+    return
+  }
   if (!existsSync(indexHtml)) {
     res.status(404).send('Run npm run build to generate dist/, or use npm run dev with Vite.')
     return

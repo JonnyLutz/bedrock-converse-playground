@@ -49,7 +49,8 @@ npm start
 |-----|---------|
 | `AWS_REGION` | Bedrock region (default `us-east-1`) |
 | `BEDROCK_MODEL_ALLOWLIST` | Comma-separated model IDs; overrides defaults in `server/allowedModels.ts` |
-| `MAX_OUTPUT_TOKENS_CAP` | Upper bound for the UI’s max tokens (default `8192`) |
+| `CONVERSE_MAX_OUTPUT_TOKENS` | Server-side `Converse` max output tokens (default `1024`, clamped by cap below) |
+| `MAX_OUTPUT_TOKENS_CAP` | Upper bound for `CONVERSE_MAX_OUTPUT_TOKENS` (default `8192`) |
 | `PORT` | HTTP port for production |
 
 Edit **`server/allowedModels.ts`** if you want different default IDs checked into git.
@@ -68,7 +69,7 @@ Bedrock charges by **model and usage** (tokens); there is no unlimited free tier
 
 1. **AWS Budgets** — In **Billing → Budgets**, create a **cost budget** (e.g. monthly) with an **actual** or **forecasted** threshold and an **SNS** or email notification so you get alerted before spend surprises.
 2. **Scope** — Filter the budget by service **Amazon Bedrock** if you want alerts only for Bedrock.
-3. **Operational** — Keep **`BEDROCK_MODEL_ALLOWLIST`** small, cap **`MAX_OUTPUT_TOKENS_CAP`**, and avoid leaving a **public** deployment running without auth (anyone with the URL could drive usage).
+3. **Operational** — Keep **`BEDROCK_MODEL_ALLOWLIST`** small, tune **`CONVERSE_MAX_OUTPUT_TOKENS`** / **`MAX_OUTPUT_TOKENS_CAP`** on the server, and avoid leaving a **public** deployment running without auth (anyone with the URL could drive usage).
 4. **Later** — Add API Gateway throttling, Lambda reserved concurrency limits, or Cognito if you move beyond a private experiment.
 
 ## Git

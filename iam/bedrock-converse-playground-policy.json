@@ -1,0 +1,20 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "BedrockConverseChat",
+      "Effect": "Allow",
+      "Action": ["bedrock:Converse", "bedrock:ConverseStream"],
+      "Resource": [
+        "arn:aws:bedrock:us-east-1::foundation-model/*",
+        "arn:aws:bedrock:us-east-1:YOUR_ACCOUNT_ID:inference-profile/*"
+      ]
+    },
+    {
+      "Sid": "OptionalListModelsForDebugging",
+      "Effect": "Allow",
+      "Action": ["bedrock:ListFoundationModels"],
+      "Resource": "*"
+    }
+  ]
+}
